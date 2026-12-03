@@ -1,203 +1,203 @@
 <?php
-    session_start();
-    
-    if (empty($_SESSION['usuario']['id'])) {
-    header('Location: ../login.php?return_to=resenhas%2Findex.php');
-    exit;
-    }
-    
-    if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-    
-    $usuarioId = $_SESSION['usuario']['id'];
-    $nomeUsuario = isset($_SESSION['usuario']['nome']) && is_string($_SESSION['usuario']['nome'])
-        ? htmlspecialchars($_SESSION['usuario']['nome'], ENT_QUOTES, 'UTF-8')
-        : 'leitor';
-    $erro = null;
-    $livros = [];
-    $minhasResenhas = [];
-    $livroId = '';
-    $titulo = '';
-    $texto = '';
-    $nota = '';
-    $resenhaEmEdicao = null;
-    $idEdicao = null;
-    $bancoIndisponivel = false;
-    
-    if (isset($_SESSION['mensagem_resenha'])) {
-    $mensagem = $_SESSION['mensagem_resenha'];
-    unset($_SESSION['mensagem_resenha']);
-    }
-    
-    try {
-    require __DIR__ . '/../config/conexao.php';
-    } catch (PDOException $e) {
-    error_log($e->getMessage());
-    $bancoIndisponivel = true;
-    $erro = 'Não foi possível conectar ao banco de dados. Tente novamente mais tarde.';
-    }
-    
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$bancoIndisponivel) {
-    $token = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
-    $acao = isset($_POST['acao']) && is_string($_POST['acao']) ? $_POST['acao'] : '';
-    $idPostado = isset($_POST['id']) && is_string($_POST['id']) ? $_POST['id'] : '';
-    $livroId = isset($_POST['livro_id']) && is_string($_POST['livro_id']) ? $_POST['livro_id'] : '';
-    $titulo = isset($_POST['titulo']) && is_string($_POST['titulo']) ? trim($_POST['titulo']) : '';
-    $texto = isset($_POST['texto']) && is_string($_POST['texto']) ? trim($_POST['texto']) : '';
-    $nota = isset($_POST['nota']) && is_string($_POST['nota']) ? $_POST['nota'] : '';
-    
-    if ($acao === 'editar' && ctype_digit($idPostado) && (int) $idPostado > 0) {
-        $idEdicao = (int) $idPostado;
-    }
-    
-    if (!hash_equals($_SESSION['csrf_token'], $token)) {
-        $erro = 'Sua sessão expirou. Atualize a página e tente novamente.';
-    } elseif ($acao === 'excluir') {
-        if (!ctype_digit($idPostado) || (int) $idPostado < 1) {
-            $erro = 'Não foi possível identificar a resenha para excluir.';
-        } else {
-            try {
-                $excluir = $pdo->prepare(
-                    'DELETE FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
-                );
-                $excluir->execute([
-                    'id' => (int) $idPostado,
-                    'usuario_id' => $usuarioId,
-                ]);
-    
-                if ($excluir->rowCount() === 0) {
-                    $erro = 'Resenha não encontrada ou você não tem permissão para excluí-la.';
-                } else {
-                    $_SESSION['mensagem_resenha'] = 'Resenha excluída com sucesso.';
-                    header('Location: index.php#minhas-resenhas');
-                    exit;
-                }
-            } catch (PDOException $e) {
-                error_log($e->getMessage());
-                $erro = 'Não foi possível excluir a resenha. Tente novamente mais tarde.';
-            }
-        }
-    } elseif ($acao !== 'criar' && $acao !== 'editar') {
-        $erro = 'Ação inválida.';
-    } elseif ($acao === 'editar' && $idEdicao === null) {
-        $erro = 'Não foi possível identificar a resenha para editar.';
-    } elseif (!ctype_digit($livroId) || (int) $livroId < 1) {
-        $erro = 'Escolha um livro da lista.';
-    } elseif ($titulo === '' || !preg_match('/^.{1,200}$/us', $titulo)) {
-        $erro = 'Informe um título de resenha com até 200 caracteres.';
-    } elseif ($texto === '') {
-        $erro = 'Escreva o texto da sua resenha.';
-    } elseif (!preg_match('/^(?:[0-4](?:\\.[0-9])?|5(?:\\.0)?)$/', $nota)) {
-        $erro = 'Informe uma nota entre 0 e 5, com no máximo uma casa decimal.';
+session_start();
+
+if (empty($_SESSION['usuario']['id'])) {
+header('Location: ../login.php?return_to=resenhas%2Findex.php');
+exit;
+}
+
+if (empty($_SESSION['csrf_token'])) {
+$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$usuarioId = $_SESSION['usuario']['id'];
+$nomeUsuario = isset($_SESSION['usuario']['nome']) && is_string($_SESSION['usuario']['nome'])
+    ? htmlspecialchars($_SESSION['usuario']['nome'], ENT_QUOTES, 'UTF-8')
+    : 'leitor';
+$erro = null;
+$livros = [];
+$minhasResenhas = [];
+$livroId = '';
+$titulo = '';
+$texto = '';
+$nota = '';
+$resenhaEmEdicao = null;
+$idEdicao = null;
+$bancoIndisponivel = false;
+
+if (isset($_SESSION['mensagem_resenha'])) {
+$mensagem = $_SESSION['mensagem_resenha'];
+unset($_SESSION['mensagem_resenha']);
+}
+
+try {
+require __DIR__ . '/../config/conexao.php';
+} catch (PDOException $e) {
+error_log($e->getMessage());
+$bancoIndisponivel = true;
+$erro = 'Não foi possível conectar ao banco de dados. Tente novamente mais tarde.';
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$bancoIndisponivel) {
+$token = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+$acao = isset($_POST['acao']) && is_string($_POST['acao']) ? $_POST['acao'] : '';
+$idPostado = isset($_POST['id']) && is_string($_POST['id']) ? $_POST['id'] : '';
+$livroId = isset($_POST['livro_id']) && is_string($_POST['livro_id']) ? $_POST['livro_id'] : '';
+$titulo = isset($_POST['titulo']) && is_string($_POST['titulo']) ? trim($_POST['titulo']) : '';
+$texto = isset($_POST['texto']) && is_string($_POST['texto']) ? trim($_POST['texto']) : '';
+$nota = isset($_POST['nota']) && is_string($_POST['nota']) ? $_POST['nota'] : '';
+
+if ($acao === 'editar' && ctype_digit($idPostado) && (int) $idPostado > 0) {
+    $idEdicao = (int) $idPostado;
+}
+
+if (!hash_equals($_SESSION['csrf_token'], $token)) {
+    $erro = 'Sua sessão expirou. Atualize a página e tente novamente.';
+} elseif ($acao === 'excluir') {
+    if (!ctype_digit($idPostado) || (int) $idPostado < 1) {
+        $erro = 'Não foi possível identificar a resenha para excluir.';
     } else {
         try {
-            $consultaLivro = $pdo->prepare('SELECT id FROM livros WHERE id = :id');
-            $consultaLivro->execute(['id' => (int) $livroId]);
-    
-            if (!$consultaLivro->fetch()) {
-                $erro = 'O livro selecionado não está disponível. Escolha outro.';
-            } elseif ($acao === 'criar') {
-                $inserir = $pdo->prepare(
-                    'INSERT INTO resenhas (livro_id, usuario_id, titulo, texto, nota)
-                     VALUES (:livro_id, :usuario_id, :titulo, :texto, :nota)'
-                );
-                $inserir->execute([
-                    'livro_id' => (int) $livroId,
-                    'usuario_id' => $usuarioId,
-                    'titulo' => $titulo,
-                    'texto' => $texto,
-                    'nota' => $nota,
-                ]);
-                $_SESSION['mensagem_resenha'] = 'Sua resenha foi cadastrada com sucesso.';
+            $excluir = $pdo->prepare(
+                'DELETE FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
+            );
+            $excluir->execute([
+                'id' => (int) $idPostado,
+                'usuario_id' => $usuarioId,
+            ]);
+
+            if ($excluir->rowCount() === 0) {
+                $erro = 'Resenha não encontrada ou você não tem permissão para excluí-la.';
+            } else {
+                $_SESSION['mensagem_resenha'] = 'Resenha excluída com sucesso.';
                 header('Location: index.php#minhas-resenhas');
                 exit;
-            } else {
-                $verificarPropriedade = $pdo->prepare(
-                    'SELECT id FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
-                );
-                $verificarPropriedade->execute([
-                    'id' => $idEdicao,
-                    'usuario_id' => $usuarioId,
-                ]);
-    
-                if (!$verificarPropriedade->fetch()) {
-                    $erro = 'Resenha não encontrada ou você não tem permissão para editá-la.';
-                } else {
-                    $atualizar = $pdo->prepare(
-                        'UPDATE resenhas
-                         SET livro_id = :livro_id, titulo = :titulo, texto = :texto, nota = :nota
-                         WHERE id = :id AND usuario_id = :usuario_id'
-                    );
-                    $atualizar->execute([
-                        'livro_id' => (int) $livroId,
-                        'titulo' => $titulo,
-                        'texto' => $texto,
-                        'nota' => $nota,
-                        'id' => $idEdicao,
-                        'usuario_id' => $usuarioId,
-                    ]);
-                    $_SESSION['mensagem_resenha'] = 'Resenha atualizada com sucesso.';
-                    header('Location: index.php#minhas-resenhas');
-                    exit;
-                }
             }
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            $erro = 'Não foi possível salvar a resenha. Tente novamente mais tarde.';
+            $erro = 'Não foi possível excluir a resenha. Tente novamente mais tarde.';
         }
     }
-    }
-    
-    if (isset($_GET['editar']) && is_string($_GET['editar']) && ctype_digit($_GET['editar'])) {
-    $idEdicao = (int) $_GET['editar'];
-    }
-    
-    if (!$bancoIndisponivel) {
+} elseif ($acao !== 'criar' && $acao !== 'editar') {
+    $erro = 'Ação inválida.';
+} elseif ($acao === 'editar' && $idEdicao === null) {
+    $erro = 'Não foi possível identificar a resenha para editar.';
+} elseif (!ctype_digit($livroId) || (int) $livroId < 1) {
+    $erro = 'Escolha um livro da lista.';
+} elseif ($titulo === '' || !preg_match('/^.{1,200}$/us', $titulo)) {
+    $erro = 'Informe um título de resenha com até 200 caracteres.';
+} elseif ($texto === '') {
+    $erro = 'Escreva o texto da sua resenha.';
+} elseif (!preg_match('/^(?:[0-4](?:\\.[0-9])?|5(?:\\.0)?)$/', $nota)) {
+    $erro = 'Informe uma nota entre 0 e 5, com no máximo uma casa decimal.';
+} else {
     try {
-        $livros = $pdo->query('SELECT id, titulo, autor FROM livros ORDER BY titulo')->fetchAll();
-    
-        $consultaResenhas = $pdo->prepare(
-            'SELECT r.id, r.livro_id, r.titulo, r.texto, r.nota, r.data_publicacao,
-                    l.titulo AS livro_titulo, l.autor AS livro_autor
-             FROM resenhas r
-             INNER JOIN livros l ON l.id = r.livro_id
-             WHERE r.usuario_id = :usuario_id
-             ORDER BY r.data_publicacao DESC, r.id DESC'
-        );
-        $consultaResenhas->execute(['usuario_id' => $usuarioId]);
-        $minhasResenhas = $consultaResenhas->fetchAll();
-    
-        if ($idEdicao !== null) {
-            $consultaEdicao = $pdo->prepare(
-                'SELECT id, livro_id, titulo, texto, nota
-                 FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
+        $consultaLivro = $pdo->prepare('SELECT id FROM livros WHERE id = :id');
+        $consultaLivro->execute(['id' => (int) $livroId]);
+
+        if (!$consultaLivro->fetch()) {
+            $erro = 'O livro selecionado não está disponível. Escolha outro.';
+        } elseif ($acao === 'criar') {
+            $inserir = $pdo->prepare(
+                'INSERT INTO resenhas (livro_id, usuario_id, titulo, texto, nota)
+                 VALUES (:livro_id, :usuario_id, :titulo, :texto, :nota)'
             );
-            $consultaEdicao->execute([
+            $inserir->execute([
+                'livro_id' => (int) $livroId,
+                'usuario_id' => $usuarioId,
+                'titulo' => $titulo,
+                'texto' => $texto,
+                'nota' => $nota,
+            ]);
+            $_SESSION['mensagem_resenha'] = 'Sua resenha foi cadastrada com sucesso.';
+            header('Location: index.php#minhas-resenhas');
+            exit;
+        } else {
+            $verificarPropriedade = $pdo->prepare(
+                'SELECT id FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
+            );
+            $verificarPropriedade->execute([
                 'id' => $idEdicao,
                 'usuario_id' => $usuarioId,
             ]);
-            $resenhaEmEdicao = $consultaEdicao->fetch();
-    
-            if (!$resenhaEmEdicao) {
-                $idEdicao = null;
+
+            if (!$verificarPropriedade->fetch()) {
                 $erro = 'Resenha não encontrada ou você não tem permissão para editá-la.';
-            } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $erro !== null) {
-                $resenhaEmEdicao['livro_id'] = $livroId;
-                $resenhaEmEdicao['titulo'] = $titulo;
-                $resenhaEmEdicao['texto'] = $texto;
-                $resenhaEmEdicao['nota'] = $nota;
+            } else {
+                $atualizar = $pdo->prepare(
+                    'UPDATE resenhas
+                     SET livro_id = :livro_id, titulo = :titulo, texto = :texto, nota = :nota
+                     WHERE id = :id AND usuario_id = :usuario_id'
+                );
+                $atualizar->execute([
+                    'livro_id' => (int) $livroId,
+                    'titulo' => $titulo,
+                    'texto' => $texto,
+                    'nota' => $nota,
+                    'id' => $idEdicao,
+                    'usuario_id' => $usuarioId,
+                ]);
+                $_SESSION['mensagem_resenha'] = 'Resenha atualizada com sucesso.';
+                header('Location: index.php#minhas-resenhas');
+                exit;
             }
         }
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        $bancoIndisponivel = true;
-        $erro = 'Não foi possível carregar suas resenhas. Tente novamente mais tarde.';
+        $erro = 'Não foi possível salvar a resenha. Tente novamente mais tarde.';
     }
+}
+}
+
+if (isset($_GET['editar']) && is_string($_GET['editar']) && ctype_digit($_GET['editar'])) {
+$idEdicao = (int) $_GET['editar'];
+}
+
+if (!$bancoIndisponivel) {
+try {
+    $livros = $pdo->query('SELECT id, titulo, autor FROM livros ORDER BY titulo')->fetchAll();
+
+    $consultaResenhas = $pdo->prepare(
+        'SELECT r.id, r.livro_id, r.titulo, r.texto, r.nota, r.data_publicacao,
+                l.titulo AS livro_titulo, l.autor AS livro_autor
+         FROM resenhas r
+         INNER JOIN livros l ON l.id = r.livro_id
+         WHERE r.usuario_id = :usuario_id
+         ORDER BY r.data_publicacao DESC, r.id DESC'
+    );
+    $consultaResenhas->execute(['usuario_id' => $usuarioId]);
+    $minhasResenhas = $consultaResenhas->fetchAll();
+
+    if ($idEdicao !== null) {
+        $consultaEdicao = $pdo->prepare(
+            'SELECT id, livro_id, titulo, texto, nota
+             FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
+        );
+        $consultaEdicao->execute([
+            'id' => $idEdicao,
+            'usuario_id' => $usuarioId,
+        ]);
+        $resenhaEmEdicao = $consultaEdicao->fetch();
+
+        if (!$resenhaEmEdicao) {
+            $idEdicao = null;
+            $erro = 'Resenha não encontrada ou você não tem permissão para editá-la.';
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $erro !== null) {
+            $resenhaEmEdicao['livro_id'] = $livroId;
+            $resenhaEmEdicao['titulo'] = $titulo;
+            $resenhaEmEdicao['texto'] = $texto;
+            $resenhaEmEdicao['nota'] = $nota;
+        }
     }
-    
-    $valorTitulo = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
-    $valorTexto = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+    $bancoIndisponivel = true;
+    $erro = 'Não foi possível carregar suas resenhas. Tente novamente mais tarde.';
+}
+}
+
+$valorTitulo = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
+$valorTexto = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -261,6 +261,7 @@
                 <?php endif; ?>
                 <form id="resenhaForm" action="index.php" method="post">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>" />
+                    <input type="hidden" name="acao" value="criar" />
                     <div class="form-group mb-3">
                         <label for="livro_id">Livro</label>
                         <select class="form-control" id="livro_id" name="livro_id" required>
