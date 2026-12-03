@@ -110,20 +110,6 @@
                 header('Location: index.php#minhas-resenhas');
                 exit;
             } else {
-                $atualizar = $pdo->prepare(
-                    'UPDATE resenhas
-                     SET livro_id = :livro_id, titulo = :titulo, texto = :texto, nota = :nota
-                     WHERE id = :id AND usuario_id = :usuario_id'
-                );
-                $atualizar->execute([
-                    'livro_id' => (int) $livroId,
-                    'titulo' => $titulo,
-                    'texto' => $texto,
-                    'nota' => $nota,
-                    'id' => $idEdicao,
-                    'usuario_id' => $usuarioId,
-                ]);
-    
                 $verificarPropriedade = $pdo->prepare(
                     'SELECT id FROM resenhas WHERE id = :id AND usuario_id = :usuario_id'
                 );
@@ -135,6 +121,19 @@
                 if (!$verificarPropriedade->fetch()) {
                     $erro = 'Resenha não encontrada ou você não tem permissão para editá-la.';
                 } else {
+                    $atualizar = $pdo->prepare(
+                        'UPDATE resenhas
+                         SET livro_id = :livro_id, titulo = :titulo, texto = :texto, nota = :nota
+                         WHERE id = :id AND usuario_id = :usuario_id'
+                    );
+                    $atualizar->execute([
+                        'livro_id' => (int) $livroId,
+                        'titulo' => $titulo,
+                        'texto' => $texto,
+                        'nota' => $nota,
+                        'id' => $idEdicao,
+                        'usuario_id' => $usuarioId,
+                    ]);
                     $_SESSION['mensagem_resenha'] = 'Resenha atualizada com sucesso.';
                     header('Location: index.php#minhas-resenhas');
                     exit;
@@ -247,10 +246,7 @@
                     <h2 class="section-heading text-uppercase">Adicionar Resenha</h2>
                     <h3 class="section-subheading text-muted">Compartilhe sua opinião sobre o livro que você leu.</h3>
                 </div>
-                <?php if (!empty($mensagem)): ?>
-                    <div class="alert alert-success" role="status"><?= htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') ?></div>
-                <?php endif; ?>
-                <?php if ($erro !== null): ?>
+                <?php if ($erro !== null && $idEdicao === null): ?>
                     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?></div>
                 <?php endif; ?>
                 <?php if (count($livros) === 0 && !$bancoIndisponivel): ?>
@@ -283,6 +279,81 @@
                     </div>
                     <button type="submit" class="btn btn-primary mt-3" <?= count($livros) === 0 || $bancoIndisponivel ? 'disabled' : '' ?>>Enviar Resenha</button>
                 </form>
+            </div>
+        </section>
+        <section class="page-section" id="minhas-resenhas">
+            <div class="container">
+                <div class="text-center">
+                    <h2 class="section-heading text-uppercase">Minhas Resenhas</h2>
+                    <h3 class="section-subheading text-muted">Consulte e gerencie as resenhas que você publicou.</h3>
+                </div>
+                <?php if (!empty($mensagem)): ?>
+                    <div class="alert alert-success" role="status"><?= htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php endif; ?>
+                <?php if ($erro !== null && $idEdicao !== null): ?>
+                    <div class="alert alert-danger" role="alert"><?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php endif; ?>
+                <?php if (count($minhasResenhas) === 0 && !$bancoIndisponivel): ?>
+                    <p class="text-muted">Você ainda não cadastrou nenhuma resenha.</p>
+                <?php endif; ?>
+
+                <?php foreach ($minhasResenhas as $resenha): ?>
+                    <article class="card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h3 class="card-title"><?= htmlspecialchars($resenha['titulo'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <h4 class="h5"><?= htmlspecialchars($resenha['livro_titulo'], ENT_QUOTES, 'UTF-8') ?> — <?= htmlspecialchars($resenha['livro_autor'], ENT_QUOTES, 'UTF-8') ?></h4>
+                            <p class="text-muted">
+                                Nota: <?= htmlspecialchars((string) $resenha['nota'], ENT_QUOTES, 'UTF-8') ?>/5
+                                · Publicada em <?= htmlspecialchars(date('d/m/Y H:i', strtotime($resenha['data_publicacao'])), ENT_QUOTES, 'UTF-8') ?>
+                            </p>
+                            <p><?= nl2br(htmlspecialchars($resenha['texto'], ENT_QUOTES, 'UTF-8')) ?></p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-primary" href="index.php?editar=<?= (int) $resenha['id'] ?>#minhas-resenhas">Editar</a>
+                                <form action="index.php#minhas-resenhas" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta resenha?');">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>" />
+                                    <input type="hidden" name="acao" value="excluir" />
+                                    <input type="hidden" name="id" value="<?= (int) $resenha['id'] ?>" />
+                                    <button class="btn btn-danger" type="submit">Excluir</button>
+                                </form>
+                            </div>
+
+                            <?php if ($resenhaEmEdicao && (int) $resenhaEmEdicao['id'] === (int) $resenha['id']): ?>
+                                <hr />
+                                <h4 class="h5">Editar resenha</h4>
+                                <form action="index.php#minhas-resenhas" method="post">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>" />
+                                    <input type="hidden" name="acao" value="editar" />
+                                    <input type="hidden" name="id" value="<?= (int) $resenha['id'] ?>" />
+                                    <div class="form-group mb-3">
+                                        <label for="livro_edicao_<?= (int) $resenha['id'] ?>">Livro</label>
+                                        <select class="form-control" id="livro_edicao_<?= (int) $resenha['id'] ?>" name="livro_id" required>
+                                            <option value="">Escolha um livro</option>
+                                            <?php foreach ($livros as $livro): ?>
+                                                <option value="<?= (int) $livro['id'] ?>" <?= (string) $livro['id'] === (string) $resenhaEmEdicao['livro_id'] ? 'selected' : '' ?>>
+                                                    <?= htmlspecialchars($livro['titulo'] . ' — ' . $livro['autor'], ENT_QUOTES, 'UTF-8') ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="titulo_edicao_<?= (int) $resenha['id'] ?>">Título da resenha</label>
+                                        <input class="form-control" id="titulo_edicao_<?= (int) $resenha['id'] ?>" name="titulo" type="text" maxlength="200" value="<?= htmlspecialchars($resenhaEmEdicao['titulo'], ENT_QUOTES, 'UTF-8') ?>" required />
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="texto_edicao_<?= (int) $resenha['id'] ?>">Resenha</label>
+                                        <textarea class="form-control" id="texto_edicao_<?= (int) $resenha['id'] ?>" name="texto" rows="5" required><?= htmlspecialchars($resenhaEmEdicao['texto'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="nota_edicao_<?= (int) $resenha['id'] ?>">Nota (0 a 5)</label>
+                                        <input class="form-control" id="nota_edicao_<?= (int) $resenha['id'] ?>" name="nota" type="number" min="0" max="5" step="0.1" value="<?= htmlspecialchars((string) $resenhaEmEdicao['nota'], ENT_QUOTES, 'UTF-8') ?>" required />
+                                    </div>
+                                    <button class="btn btn-primary" type="submit">Salvar alterações</button>
+                                    <a class="btn btn-secondary" href="index.php#minhas-resenhas">Cancelar</a>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
             </div>
         </section>
 
