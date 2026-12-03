@@ -1,3 +1,6 @@
+<?php
+session_start();
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
     <head>
@@ -179,6 +182,9 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <div class="text-center mt-4">
+                    <a class="btn btn-primary btn-xl text-uppercase" href="<?= !empty($_SESSION['usuario']['id']) ? 'resenhas/index.php' : 'login.php?return_to=resenhas%2Findex.php' ?>">Faça a sua resenha!</a>
                 </div>
             </div>
         </section>
