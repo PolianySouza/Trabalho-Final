@@ -99,7 +99,7 @@ session_start();
                                 <div class="portfolio-hover">
                                     <div class="portfolio-hover-content"><i class="fas fa-plus fa-3x"></i></div>
                                 </div>
-                                <img class="img-fluid" src="assets/img/portfolio/1.jpg" alt="Capa do livro O Nome do Vento"z />
+                                <img class="img-fluid" src="assets/img/portfolio/1.jpg" alt="Capa do livro O Nome do Vento"/>
                             </a>
                             <div class="portfolio-caption">
                                 <div class="portfolio-caption-heading">O Nome do Vento</div>
