@@ -13,8 +13,6 @@ O **Marca Página** é um site de avaliação de livros onde leitores podem desc
 
 Este repositório nasceu como **trabalho final da disciplina de Programação Web**, mas tem um propósito maior: servir de base para o **estudo e prática de CRUD (Create, Read, Update, Delete) em PHP**. A estrutura de resenhas, avaliações e cadastro de livros foi pensada para, futuramente, ser conectada a um banco de dados e a uma API em PHP — permitindo que as resenhas exibidas hoje de forma estática possam ser criadas, lidas, editadas e excluídas dinamicamente pelos usuários.
 
-> ⚠️ **Status:** o projeto encontra-se atualmente na fase **front-end (estática)**. A implementação do back-end em PHP com as operações CRUD está prevista como próxima etapa de estudo.
-
 ## 🎨 Design
 
 O layout do site é baseado no template **"Agency"**, disponibilizado gratuitamente pelo [Start Bootstrap](https://startbootstrap.com/theme/agency) e construído sobre o **Bootstrap 5**. O template foi adaptado para o tema de livros — trocando textos, imagens, seções e cores — mas mantendo a estrutura original de navegação, grid, timeline, modais e formulários.
