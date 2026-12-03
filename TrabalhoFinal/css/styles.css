@@ -1,15 +1,7 @@
 @charset "UTF-8";
-/*!
-* Start Bootstrap - Agency v7.0.12 (https://startbootstrap.com/theme/agency)
-* Copyright 2013-2023 Start Bootstrap
-* Licensed under MIT (https://github.com/StartBootstrap/startbootstrap-agency/blob/master/LICENSE)
-*/
-/*!
- * Bootstrap  v5.2.3 (https://getbootstrap.com/)
- * Copyright 2011-2022 The Bootstrap Authors
- * Copyright 2011-2022 Twitter, Inc.
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- */
+
+/* Página Inicial*/
+
 :root {
   --bs-blue: #0d6efd;
   --bs-indigo: #6610f2;
@@ -11359,4 +11351,71 @@ section#contact form#contactForm :-ms-input-placeholder {
   text-align: center;
   font-size: 0.9rem;
   font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* Página de cadastro */
+.cadastro-page {
+  min-height: 100vh;
+  margin: 0;
+  background: #121212;
+  color: #f1f3f5;
+}
+
+.cadastro-page .card {
+  background: #1e1e1e;
+  border: 1px solid #343434;
+}
+
+.cadastro-page .card-header {
+  background: #252525;
+  border-bottom: 1px solid #343434;
+  color: #ffffff;
+}
+
+.cadastro-page .card-body {
+  background: #1e1e1e;
+}
+
+.cadastro-page .form-control {
+  background-color: #2a2a2a;
+  border-color: #454545;
+  color: #ffffff;
+}
+
+.cadastro-page .form-control:focus {
+  background-color: #303030;
+  border-color: #ffc800;
+  color: #ffffff;
+  box-shadow: 0 0 0 0.25rem rgba(255, 200, 0, 0.15);
+}
+
+.cadastro-page .form-floating > label {
+  color: #b7bcc3;
+}
+
+.cadastro-page .form-control:focus ~ label,
+.cadastro-page .form-control:not(:placeholder-shown) ~ label {
+  color: #ffc800;
+}
+
+.cadastro-page .btn-primary {
+  background-color: #ffc800;
+  border-color: #ffc800;
+  color: #212529;
+  font-weight: 700;
+}
+
+.cadastro-page .btn-primary:hover,
+.cadastro-page .btn-primary:focus {
+  background-color: #d9ab00;
+  border-color: #d9ab00;
+  color: #212529;
+}
+
+.cadastro-page a.small {
+  color: #d0d4d9;
+}
+
+.cadastro-page a.small:hover {
+  color: #ffc800;
 }
