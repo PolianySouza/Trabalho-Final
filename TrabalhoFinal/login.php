@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ];
                     $destino = $voltarParaResenhas
                         ? 'resenhas/index.php'
-                        : ($usuario['role'] === 'admin' ? 'admin.php' : 'index.php');
+                        : ($usuario['role'] === 'admin' ? 'admin.php' : 'resenhas/index.php');
                     header('Location: ' . $destino);
                     exit;
                 }
