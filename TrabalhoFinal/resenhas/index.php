@@ -11,6 +11,9 @@
     }
     
     $usuarioId = $_SESSION['usuario']['id'];
+    $nomeUsuario = isset($_SESSION['usuario']['nome']) && is_string($_SESSION['usuario']['nome'])
+        ? htmlspecialchars($_SESSION['usuario']['nome'], ENT_QUOTES, 'UTF-8')
+        : 'leitor';
     $erro = null;
     $livros = [];
     $minhasResenhas = [];
@@ -196,7 +199,6 @@
     $valorTitulo = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
     $valorTexto = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 ?>
-
 <!DOCTYPE html>
 <html lang="pt-BR">
     <head>
@@ -219,7 +221,7 @@
 
         <header class="masthead">
             <div class="container">
-                <div class="masthead-subheading">Bem-vindo!</div>
+                <div class="masthead-subheading">Bem-vindo, <?= $nomeUsuario ?>!</div>
                 <div class="masthead-heading text-uppercase">Resenhas e Avaliações de Livros</div>
                 <a class="btn btn-primary btn-xl text-uppercase" href="#resenhas">Adicionar resenhas</a>
             </div>
@@ -235,7 +237,12 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navbarResponsive">
                     <ul class="navbar-nav text-uppercase ms-auto py-4 py-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="../login.php">Sair</a></li>
+                        <li class="nav-item">
+                            <form class="m-0" action="../logout.php" method="post" onsubmit="return confirm('Tem certeza que deseja sair?');">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>" />
+                                <button class="nav-link border-0 bg-transparent text-uppercase" type="submit">Sair</button>
+                            </form>
+                        </li>
                     </ul>
                 </div>
             </div>
