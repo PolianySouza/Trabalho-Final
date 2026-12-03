@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS resenhas (
   FOREIGN KEY (livro_id)   REFERENCES livros(id)   ON DELETE CASCADE,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
+
 INSERT INTO livros (titulo, autor, genero, editora, ano, capa) VALUES
 ('O Nome do Vento',         'Patrick Rothfuss',       'Fantasia',            'Arqueiro', 2007, '1.jpg'),
 ('Cem Anos de Solidão',     'Gabriel García Márquez', 'Realismo Mágico',     'Record',   1967, '2.jpg'),
@@ -40,3 +41,11 @@ INSERT INTO livros (titulo, autor, genero, editora, ano, capa) VALUES
 ('Torto Arado',             'Itamar Vieira Junior',   'Literatura Brasileira','Todavia',  2019, '4.jpg'),
 ('A Menina que Roubava Livros','Markus Zusak',        'Drama',               'Intrínseca',2005,'5.jpg'),
 ('Duna',                    'Frank Herbert',          'Ficção Científica',   'Aleph',    1965, '6.jpg');
+
+INSERT INTO usuarios (nome, email, senha_hash, role)
+VALUES (
+  'admin',
+  'admin@marcapagina.test',
+  '$2y$12$BDKAVz2TIl9taJWy1EZYQO96/4TPCy8kchWRsdMc0LSiXBMsbE6TS',
+  'admin'
+);
