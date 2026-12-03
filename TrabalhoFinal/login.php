@@ -34,7 +34,7 @@
                             </div>
                             <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
                                 <a class="small" href="cadastro.html">Não possui uma conta? Cadastre-se</a>
-                                <a class="btn btn-primary" href="login.html">Entrar</a>
+                                <a class="btn btn-primary" href="login.php">Entrar</a>
                             </div>
                         </form>
                     </div>
