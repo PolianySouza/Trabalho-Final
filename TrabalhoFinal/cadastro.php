@@ -42,7 +42,7 @@
                             </div>
                             <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
                                 <a class="small" href="login.html">Já possui uma conta? Faça login</a>
-                                <a class="btn btn-primary" href="login.html">Cadastrar</a>
+                                <a class="btn btn-primary" href="login.php">Cadastrar</a>
                             </div>
                         </form>
                     </div>
