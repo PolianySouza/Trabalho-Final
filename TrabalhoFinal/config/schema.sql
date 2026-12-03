@@ -33,4 +33,10 @@ CREATE TABLE IF NOT EXISTS resenhas (
   FOREIGN KEY (livro_id)   REFERENCES livros(id)   ON DELETE CASCADE,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
-
+INSERT INTO livros (titulo, autor, genero, editora, ano, capa) VALUES
+('O Nome do Vento',         'Patrick Rothfuss',       'Fantasia',            'Arqueiro', 2007, '1.jpg'),
+('Cem Anos de Solidão',     'Gabriel García Márquez', 'Realismo Mágico',     'Record',   1967, '2.jpg'),
+('Sapiens',                 'Yuval Noah Harari',      'Não Ficção',          'L&PM',     2011, '3.jpg'),
+('Torto Arado',             'Itamar Vieira Junior',   'Literatura Brasileira','Todavia',  2019, '4.jpg'),
+('A Menina que Roubava Livros','Markus Zusak',        'Drama',               'Intrínseca',2005,'5.jpg'),
+('Duna',                    'Frank Herbert',          'Ficção Científica',   'Aleph',    1965, '6.jpg');
