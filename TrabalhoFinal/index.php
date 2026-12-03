@@ -32,7 +32,8 @@
                         <li class="nav-item"><a class="nav-link" href="#como-funciona">Como Funciona</a></li>
                         <li class="nav-item"><a class="nav-link" href="#resenhas">Resenhas</a></li>
                         <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
-                        <li class="nav-item"><a class="nav-link" href="cadastro.html">Comece aqui</a></li>
+                        <li class="nav-item"><a class="nav-link" href="login.php">Entrar</a></li>
+                        <li class="nav-item"><a class="nav-link" href="cadastro.php">Comece aqui</a></li>
                     </ul>
                 </div>
             </div>
